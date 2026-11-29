@@ -1,0 +1,23 @@
+[
+  {"artist": "Wilf Carter", "tier": "Legend", "province": "NS", "hometown": "Port Hilford", "debut": 1933, "signature_song": "Swiss Moonlight Lullaby"},
+  {"artist": "Hank Snow", "tier": "Legend", "province": "NS", "hometown": "Brooklyn", "debut": 1936, "signature_song": "I'm Movin' On"},
+  {"artist": "Ian Tyson", "tier": "Legend", "province": "AB", "hometown": "Longview", "debut": 1962, "signature_song": "Four Strong Winds"},
+  {"artist": "Stompin' Tom Connors", "tier": "Legend", "province": "PE", "hometown": "Skinners Pond", "debut": 1967, "signature_song": "Bud the Spud"},
+  {"artist": "Anne Murray", "tier": "Legend", "province": "NS", "hometown": "Springhill", "debut": 1968, "signature_song": "Snowbird"},
+  {"artist": "Carroll Baker", "tier": "Legend", "province": "NS", "hometown": "Bridgewater", "debut": 1970, "signature_song": "I've Never Been This Far Before"},
+  {"artist": "k.d. lang", "tier": "Legend", "province": "AB", "hometown": "Consort", "debut": 1984, "signature_song": "Crying"},
+  {"artist": "Michelle Wright", "tier": "Legend", "province": "ON", "hometown": "Merlin", "debut": 1988, "signature_song": "Take It Like a Man"},
+  {"artist": "George Fox", "tier": "Legend", "province": "AB", "hometown": "Cochrane", "debut": 1988, "signature_song": "Clearly Canadian"},
+  {"artist": "Shania Twain", "tier": "Legend", "province": "ON", "hometown": "Timmins", "debut": 1993, "signature_song": "You're Still the One"},
+  {"artist": "Terri Clark", "tier": "Legend", "province": "AB", "hometown": "Medicine Hat", "debut": 1995, "signature_song": "Better Things to Do"},
+  {"artist": "Paul Brandt", "tier": "Legend", "province": "AB", "hometown": "Calgary", "debut": 1996, "signature_song": "My Heart Has a History"},
+  {"artist": "MacKenzie Porter", "tier": "Rising", "province": "AB", "hometown": "Medicine Hat", "debut": 2014, "signature_song": "Pickup"},
+  {"artist": "Madeline Merlo", "tier": "Rising", "province": "BC", "hometown": "Maple Ridge", "debut": 2014, "signature_song": "Whiskey Drink"},
+  {"artist": "Tenille Arts", "tier": "Rising", "province": "SK", "hometown": "Weyburn", "debut": 2017, "signature_song": "Somebody Like That"},
+  {"artist": "The Reklaws", "tier": "Rising", "province": "ON", "hometown": "Drumbo", "debut": 2017, "signature_song": "Long Live the Night"},
+  {"artist": "Tenille Townes", "tier": "Rising", "province": "AB", "hometown": "Grande Prairie", "debut": 2018, "signature_song": "Somebody's Daughter"},
+  {"artist": "Jade Eagleson", "tier": "Rising", "province": "ON", "hometown": "Bluevale", "debut": 2018, "signature_song": "Got Your Name on It"},
+  {"artist": "Josh Ross", "tier": "Rising", "province": "BC", "hometown": "Vancouver", "debut": 2021, "signature_song": "Trouble"},
+  {"artist": "Owen Riegling", "tier": "Rising", "province": "ON", "hometown": "Walkerton", "debut": 2023, "signature_song": "Old Dirt Roads"},
+  {"artist": "Cameron Whitcomb", "tier": "Rising", "province": "BC", "hometown": "Quesnel", "debut": 2024, "signature_song": "Quitter"}
+]
