@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canadian Country Tracker</title>
+<meta name="description" content="Canadian country music legends and rising artists: debut years, home provinces and signature songs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+  /* Layout: one column of cards; two charts side by side when wide. Palette: prairie wheat + barn red on a warm grey. */
+  :root {
+    --bg: #f6f5f2; --panel: #ffffff; --fg: #1f1d1a; --muted: #6b665e; --line: #e3e0d9;
+    --legend: #b23a2b; --rising: #c98a12; --grid: #ece9e3; --axis: #c9c4ba;
+    --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --radius: 10px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161513; --panel: #1f1e1b; --fg: #ece9e3; --muted: #a39d93; --line: #34312c;
+      --legend: #e0675a; --rising: #e3b04b; --grid: #2a2824; --axis: #4a463f; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.45; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding-block: 40px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+  h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 5vw, 2.8rem); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+  .lede { margin: 8px 0 0; font-size: 1.05rem; max-width: 65ch; }
+  .note { margin: 6px 0 0; font-size: .82rem; color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 2px; }
+  .tile-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .tile-value { font-family: var(--font-display); font-size: 2rem; font-variant-numeric: tabular-nums; }
+  .tile-sub { font-size: .8rem; color: var(--muted); }
+  .bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--panel); }
+  .seg button { font: inherit; font-size: .85rem; border: 0; background: transparent; color: var(--fg); padding: 7px 16px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .seg button:focus-visible { outline: 2px solid var(--legend); outline-offset: -3px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+  h2 { margin: 0; font-size: 1.1rem; font-weight: 600; }
+  .sub { margin: 0; font-size: .82rem; color: var(--muted); }
+  .legend { display: flex; gap: 16px; font-size: .8rem; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .chart { position: relative; min-height: 200px; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { fill: var(--muted); font-size: 12px; font-family: var(--font-body); }
+  .chart .lane { fill: var(--fg); font-weight: 600; }
+  .chart .val { fill: var(--fg); font-variant-numeric: tabular-nums; }
+  .chart .domain, .chart .tick line { stroke: var(--axis); }
+  .chart .grid line { stroke: var(--grid); }
+  .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 4px 16px rgba(0,0,0,.12); border-radius: 8px; padding: 6px 10px; font-size: .8rem; white-space: nowrap; z-index: 2; }
+  .tip b { display: block; }
+  .tip span { color: var(--muted); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { font-variant-numeric: tabular-nums; }
+  .name { font-weight: 500; }
+  .song { font-style: italic; color: var(--muted); }
+  .pill { display: inline-block; font-size: .75rem; padding: 1px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .pill.Legend { color: var(--legend); } .pill.Rising { color: var(--rising); }
+  footer { font-size: .8rem; color: var(--muted); }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Canadian Country Tracker</h1>
+    <p class="lede">Tracking <b id="nLegend">—</b> Canadian country legends and <b id="nRising">—</b> up-and-comers from <b id="nProv">—</b> provinces. <span id="leader">—</span> is home to the most, with <b id="leaderCount">—</b>.</p>
+    <p class="note">Sample list written from memory, not pulled from a chart or streaming service. Edit <code>data/artists.json</code> to correct or add artists.</p>
+  </header>
+
+  <section class="tiles">
+    <div class="tile"><span class="tile-label">Legends</span><span class="tile-value" id="tLegend">—</span><span class="tile-sub">Debuts from <span id="tLegendFirst">—</span></span></div>
+    <div class="tile"><span class="tile-label">Rising</span><span class="tile-value" id="tRising">—</span><span class="tile-sub">Debuts since <span id="tRisingFirst">—</span></span></div>
+    <div class="tile"><span class="tile-label">Newest debut</span><span class="tile-value" id="tNewest">—</span><span class="tile-sub" id="tNewestName">—</span></div>
+    <div class="tile"><span class="tile-label">Provinces</span><span class="tile-value" id="tProv">—</span><span class="tile-sub">with at least one artist</span></div>
+  </section>
+
+  <div class="bar">
+    <span class="sub">Show</span>
+    <div class="seg" role="group" aria-label="Filter by tier">
+      <button type="button" data-tier="all" aria-pressed="true">Everyone</button>
+      <button type="button" data-tier="Legend" aria-pressed="false">Legends</button>
+      <button type="button" data-tier="Rising" aria-pressed="false">Rising</button>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Debut years, 1930s to now</h2>
+      <p class="sub">Each dot is one artist, placed at their first major release. Point at a dot for the name.</p>
+      <div class="legend"><span><i style="background: var(--legend)"></i>Legend</span><span><i style="background: var(--rising)"></i>Rising</span></div>
+      <div class="chart" id="timeline"></div>
+    </section>
+    <section class="card">
+      <h2>Where they're from</h2>
+      <p class="sub">Artists by home province.</p>
+      <div class="chart" id="provinces"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>The roster</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Artist</th><th>Tier</th><th>Hometown</th><th>Prov.</th><th>Debut</th><th>Signature song</th></tr></thead>
+        <tbody id="roster"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Data: <a href="data/artists.json">data/artists.json</a></footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+(() => {
+  const PROV = { AB: 'Alberta', BC: 'British Columbia', MB: 'Manitoba', NB: 'New Brunswick', NL: 'Newfoundland and Labrador', NS: 'Nova Scotia', ON: 'Ontario', PE: 'Prince Edward Island', QC: 'Quebec', SK: 'Saskatchewan', NT: 'Northwest Territories', NU: 'Nunavut', YT: 'Yukon' };
+  const color = (t) => t === 'Legend' ? 'var(--legend)' : 'var(--rising)';
+  const $ = (id) => document.getElementById(id);
+  let artists = [], tier = 'all';
+
+  function byProvince(rows) {
+    const m = new Map();
+    for (const a of rows) {
+      const p = m.get(a.province) || { province: a.province, legends: 0, rising: 0, total: 0 };
+      a.tier === 'Legend' ? p.legends++ : p.rising++; p.total++;
+      m.set(a.province, p);
+    }
+    return [...m.values()].sort((x, y) => y.total - x.total || x.province.localeCompare(y.province));
+  }
+
+  function summary() {
+    const of = (t) => artists.filter((a) => a.tier === t);
+    const L = of('Legend'), R = of('Rising'), prov = byProvince(artists);
+    const newest = artists.slice().sort((a, b) => b.debut - a.debut)[0];
+    $('nLegend').textContent = $('tLegend').textContent = L.length;
+    $('nRising').textContent = $('tRising').textContent = R.length;
+    $('tLegendFirst').textContent = L.length ? d3.min(L, (a) => a.debut) : '—';
+    $('tRisingFirst').textContent = R.length ? d3.min(R, (a) => a.debut) : '—';
+    $('nProv').textContent = $('tProv').textContent = prov.length;
+    $('leader').textContent = prov[0] ? (PROV[prov[0].province] || prov[0].province) : '—';
+    $('leaderCount').textContent = prov[0] ? prov[0].total : '—';
+    $('tNewest').textContent = newest ? newest.debut : '—';
+    $('tNewestName').textContent = newest ? newest.artist : '—';
+  }
+
+  function tooltip(el) {
+    const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.appendChild(t);
+    return {
+      show(ev, title, sub) {
+        t.replaceChildren(Object.assign(document.createElement('b'), { textContent: title }), Object.assign(document.createElement('span'), { textContent: sub }));
+        t.hidden = false;
+        const box = el.getBoundingClientRect(), w = t.offsetWidth;
+        t.style.left = Math.max(0, Math.min(box.width - w, ev.clientX - box.left - w / 2)) + 'px';
+        t.style.top = Math.max(0, ev.clientY - box.top - t.offsetHeight - 12) + 'px';
+      },
+      hide() { t.hidden = true; }
+    };
+  }
+
+  function drawTimeline() {
+    const el = $('timeline'); el.replaceChildren();
+    const rows = artists.filter((a) => tier === 'all' || a.tier === tier);
+    const lanes = tier === 'all' ? ['Legend', 'Rising'] : [tier];
+    const W = el.clientWidth || 320, r = 6, laneH = 86, m = { t: 8, r: 12, b: 26, l: 12 };
+    const H = m.t + lanes.length * laneH + m.b;
+    const x = d3.scaleLinear().domain([1930, 2026]).range([m.l, W - m.r]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', `Debut years of ${rows.length} artists`);
+    const ticks = x.ticks(Math.max(3, Math.floor(W / 70)));
+    svg.append('g').attr('class', 'grid').selectAll('line').data(ticks).join('line')
+      .attr('x1', x).attr('x2', x).attr('y1', m.t).attr('y2', H - m.b);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(ticks).tickFormat(d3.format('d')).tickSizeOuter(0));
+    const tip = tooltip(el);
+    lanes.forEach((ln, i) => {
+      const y0 = m.t + i * laneH, base = y0 + laneH - 18;
+      svg.append('text').attr('class', 'lane').attr('x', m.l).attr('y', y0 + 14).text(ln === 'Legend' ? 'Legends' : 'Rising');
+      const placed = [];
+      rows.filter((a) => a.tier === ln).sort((a, b) => a.debut - b.debut).forEach((a) => {
+        const cx = x(a.debut); let level = 0;
+        while (placed.some((p) => p.level === level && Math.abs(p.cx - cx) < r * 2 + 1)) level++;
+        placed.push({ a, cx, level });
+      });
+      svg.append('g').selectAll('circle').data(placed).join('circle')
+        .attr('cx', (p) => p.cx).attr('cy', (p) => base - p.level * (r * 2 + 2)).attr('r', r)
+        .style('fill', color(ln)).style('stroke', 'var(--panel)').style('stroke-width', 1.5).style('cursor', 'pointer')
+        .on('pointerenter pointermove', (ev, p) => tip.show(ev, p.a.artist, `${p.a.debut} · ${p.a.hometown}, ${p.a.province}`))
+        .on('pointerleave', tip.hide);
+    });
+  }
+
+  function drawProvinces() {
+    const el = $('provinces'); el.replaceChildren();
+    const val = (p) => tier === 'Legend' ? p.legends : tier === 'Rising' ? p.rising : p.total;
+    const rows = byProvince(artists).filter((p) => val(p) > 0).sort((a, b) => val(b) - val(a) || a.province.localeCompare(b.province));
+    const W = el.clientWidth || 320, bh = 22, gap = 10, m = { t: 4, r: 28, b: 4 };
+    const H = m.t + rows.length * (bh + gap) + m.b;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Artists by home province: ' + rows.map((p) => `${PROV[p.province] || p.province} ${val(p)}`).join(', '));
+    const labels = svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('y', (p, i) => m.t + i * (bh + gap) + bh / 2).attr('dy', '0.35em').text((p) => PROV[p.province] || p.province);
+    let lw = 0; labels.each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+    const l = Math.min(W * 0.45, lw + 12);
+    labels.attr('x', l - 10).attr('text-anchor', 'end');
+    const x = d3.scaleLinear().domain([0, d3.max(rows, val) || 1]).range([0, Math.max(20, W - l - m.r)]);
+    const tip = tooltip(el);
+    const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (p, i) => `translate(${l},${m.t + i * (bh + gap)})`);
+    g.each(function (p) {
+      const segs = tier === 'all' ? [['Legend', 0, p.legends], ['Rising', p.legends, p.rising]] : [[tier, 0, val(p)]];
+      d3.select(this).selectAll('rect').data(segs.filter((s) => s[2] > 0)).join('rect')
+        .attr('x', (s) => x(s[1])).attr('width', (s) => Math.max(0, x(s[2]) - 1)).attr('height', bh).attr('rx', 3)
+        .style('fill', (s) => color(s[0]))
+        .on('pointerenter pointermove', (ev, s) => tip.show(ev, PROV[p.province] || p.province, `${s[2]} ${s[0] === 'Legend' ? (s[2] === 1 ? 'legend' : 'legends') : 'rising'}`))
+        .on('pointerleave', tip.hide);
+    });
+    g.append('text').attr('class', 'val').attr('x', (p) => x(val(p)) + 6).attr('y', bh / 2).attr('dy', '0.35em').text(val);
+  }
+
+  function drawRoster() {
+    const tb = $('roster'); tb.replaceChildren();
+    const rows = artists.filter((a) => tier === 'all' || a.tier === tier)
+      .sort((a, b) => (a.tier === b.tier ? 0 : a.tier === 'Rising' ? -1 : 1) || b.debut - a.debut);
+    for (const a of rows) {
+      const tr = tb.insertRow();
+      const add = (text, cls) => { const td = tr.insertCell(); if (cls) td.className = cls; td.textContent = text; return td; };
+      add(a.artist, 'name');
+      const pill = document.createElement('span'); pill.className = `pill ${a.tier}`; pill.textContent = a.tier;
+      tr.insertCell().appendChild(pill);
+      add(a.hometown); add(a.province); add(a.debut, 'num'); add(a.signature_song, 'song');
+    }
+  }
+
+  const drawAll = () => { drawTimeline(); drawProvinces(); drawRoster(); };
+
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+    tier = b.dataset.tier;
+    document.querySelectorAll('.seg button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    drawAll();
+  }));
+
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 120); });
+
+  fetch('data/artists.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((rows) => { artists = rows.map((a) => ({ ...a, debut: +a.debut })); summary(); drawAll(); })
+    .catch(() => { $('roster').innerHTML = '<tr><td colspan="6">Couldn’t load data/artists.json. Open this page through a web server (GitHub Pages, or <code>python3 -m http.server</code>).</td></tr>'; });
+})();
+</script>
+</body>
+</html>
