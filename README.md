@@ -42,7 +42,12 @@ Each artist is one entry in `data/artists.json`:
 
 The file must stay valid JSON: entries separated by commas, no comma after the last one, double quotes only. You can edit it directly on GitHub (open the file, click the pencil icon, commit). The order of entries doesn't matter; the page sorts them.
 
-**About the current data:** the starting list of 21 artists was written from memory as a sample, not taken from charts, streaming data or official bios. Some debut years are approximate, and where an artist was born and raised in different places only one is listed. Check entries before relying on them.
+**About the current data:** the list has 32 artists, added in two rounds.
+
+- **The first 21** (the 12 legends plus MacKenzie Porter through Cameron Whitcomb) were written from memory as a sample, not taken from charts, streaming data or official bios. Some debut years are approximate.
+- **11 prairie rising artists** from Saskatchewan, Manitoba and Alberta (Josh Stumpf through Nice Horse) were checked in December 2026 against news coverage, artist sites and provincial country music award listings. For these, `debut` is the artist's first release (single, EP or album), and `signature_song` is a well-known or award-winning track. For a few of them, such as Boy Golden and Jake Vaadeland, sources didn't agree on a single best-known song.
+
+Where an artist was born and raised in different places, only one hometown is listed. Check entries before relying on them.
 
 ## Publishing changes
 
