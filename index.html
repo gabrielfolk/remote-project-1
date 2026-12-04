@@ -117,7 +117,7 @@
     </div>
   </section>
 
-  <footer>Data: <a href="data/artists.json">data/artists.json</a></footer>
+  <footer>Data: <a href="data/artists.json">data/artists.json</a> · Source and editing guide: <a href="https://github.com/gabrielfolk/remote-project-1">GitHub</a></footer>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -173,7 +173,7 @@
     const lanes = tier === 'all' ? ['Legend', 'Rising'] : [tier];
     const W = el.clientWidth || 320, r = 6, laneH = 86, m = { t: 8, r: 12, b: 26, l: 12 };
     const H = m.t + lanes.length * laneH + m.b;
-    const x = d3.scaleLinear().domain([1930, 2026]).range([m.l, W - m.r]);
+    const x = d3.scaleLinear().domain([Math.min(1930, d3.min(artists, (a) => a.debut) ?? 1930), Math.max(new Date().getFullYear(), d3.max(artists, (a) => a.debut) ?? 0)]).range([m.l, W - m.r]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
       .attr('role', 'img').attr('aria-label', `Debut years of ${rows.length} artists`);
     const ticks = x.ticks(Math.max(3, Math.floor(W / 70)));
@@ -250,7 +250,7 @@
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 120); });
 
   fetch('data/artists.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then((rows) => { artists = rows.map((a) => ({ ...a, debut: +a.debut })); summary(); drawAll(); })
+    .then((rows) => { artists = rows.map((a) => ({ ...a, tier: a.tier === 'Legend' ? 'Legend' : 'Rising', debut: +a.debut })); summary(); drawAll(); })
     .catch(() => { $('roster').innerHTML = '<tr><td colspan="6">Couldn’t load data/artists.json. Open this page through a web server (GitHub Pages, or <code>python3 -m http.server</code>).</td></tr>'; });
 })();
 </script>
