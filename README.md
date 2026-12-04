@@ -1,20 +1,59 @@
 # Canadian Country Tracker
 
-A one-page dashboard of Canadian country music artists: legends and young up-and-comers, with their debut years, home provinces and signature songs.
+A one-page dashboard of Canadian country music artists, from the legends who built the genre to the young artists coming up now.
 
-- `index.html`: the page (charts drawn with d3, loaded from cdnjs)
-- `data/artists.json`: the artist list. Edit it to add, remove or correct artists. Each entry needs `artist`, `tier` (`Legend` or `Rising`), `province` (two-letter code), `hometown`, `debut` (year) and `signature_song`.
+**Live site:** https://gabrielfolk.github.io/remote-project-1/
 
-The starting list was written from memory as a sample, so check the details before relying on them.
+## What's on the page
 
-## Run it locally
+- **Summary:** how many legends and rising artists are listed, how many provinces they come from, and which province has the most.
+- **Tiles:** artist counts per tier, the earliest debut in each tier, the newest debut, and the number of provinces.
+- **Filter:** Everyone / Legends / Rising. It changes the charts and the table.
+- **Debut years:** a timeline from the 1930s to now, one dot per artist. Point at a dot to see who it is.
+- **Where they're from:** a bar chart of artists by home province.
+- **The roster:** a table of every artist with tier, hometown, province, debut year and signature song.
+
+All of it is worked out from one file, `data/artists.json`. There are no counts typed into the page.
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The whole page: layout, styles and chart code. Charts use [d3](https://d3js.org) v7.9.0, loaded from cdnjs. |
+| `data/artists.json` | The artist list the page reads. |
+| `.nojekyll` | Tells GitHub Pages to serve the files as they are, without a Jekyll build. |
+
+## Editing the artist list
+
+Each artist is one entry in `data/artists.json`:
+
+```json
+{"artist": "Tenille Townes", "tier": "Rising", "province": "AB", "hometown": "Grande Prairie", "debut": 2018, "signature_song": "Somebody's Daughter"}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `artist` | Name as it should appear. Must be unique. |
+| `tier` | `Legend` or `Rising`. Anything else is counted as Rising. |
+| `province` | Two-letter code: `AB`, `BC`, `MB`, `NB`, `NL`, `NS`, `ON`, `PE`, `QC`, `SK`, `NT`, `NU` or `YT`. |
+| `hometown` | Town or city the artist is most associated with. |
+| `debut` | Year of their first major release, as a number. The timeline covers 1930 to 2026. |
+| `signature_song` | One song they're best known for. |
+
+The file must stay valid JSON: entries separated by commas, no comma after the last one, double quotes only. You can edit it directly on GitHub (open the file, click the pencil icon, commit). The order of entries doesn't matter; the page sorts them.
+
+**About the current data:** the starting list of 21 artists was written from memory as a sample, not taken from charts, streaming data or official bios. Some debut years are approximate, and where an artist was born and raised in different places only one is listed. Check entries before relying on them.
+
+## Publishing changes
+
+The site is served by GitHub Pages from the `main` branch, root folder. Any commit to `main` redeploys it automatically, usually within a minute or two. You can watch progress in the repo's **Actions** tab under "pages build and deployment". If the live page looks out of date, do a hard refresh.
+
+## Running it locally
+
+The page loads its data with `fetch`, so it needs a web server. Opening `index.html` straight from disk won't load the artist list.
 
 ```sh
 python3 -m http.server
 ```
 
-Then open http://localhost:8000. Opening `index.html` directly from disk won't load the data file.
-
-## Host it on GitHub Pages
-
-In the repository's **Settings → Pages**, set **Source** to "Deploy from a branch", pick `main` and `/ (root)`, and save. The site appears at `https://<owner>.github.io/<repo>/` within a minute or two.
+Then open http://localhost:8000.
