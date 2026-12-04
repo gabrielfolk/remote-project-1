@@ -74,7 +74,7 @@
   <header>
     <h1>Canadian Country Tracker</h1>
     <p class="lede">Tracking <b id="nLegend">—</b> Canadian country legends and <b id="nRising">—</b> up-and-comers from <b id="nProv">—</b> provinces. <span id="leader">—</span> is home to the most, with <b id="leaderCount">—</b>.</p>
-    <p class="note">Sample list written from memory, not pulled from a chart or streaming service. Edit <code>data/artists.json</code> to correct or add artists.</p>
+    <p class="note">Partly a sample written from memory; see the README for what was checked. Edit <code>data/artists.json</code> to correct or add artists.</p>
   </header>
 
   <section class="tiles">
@@ -171,9 +171,22 @@
     const el = $('timeline'); el.replaceChildren();
     const rows = artists.filter((a) => tier === 'all' || a.tier === tier);
     const lanes = tier === 'all' ? ['Legend', 'Rising'] : [tier];
-    const W = el.clientWidth || 320, r = 6, laneH = 86, m = { t: 8, r: 12, b: 26, l: 12 };
-    const H = m.t + lanes.length * laneH + m.b;
+    const W = el.clientWidth || 320, r = 6, step = r * 2 + 2, m = { t: 8, r: 12, b: 26, l: 12 };
     const x = d3.scaleLinear().domain([Math.min(1930, d3.min(artists, (a) => a.debut) ?? 1930), Math.max(new Date().getFullYear(), d3.max(artists, (a) => a.debut) ?? 0)]).range([m.l, W - m.r]);
+    // Place dots first so each lane can be as tall as its highest stack
+    const laneData = lanes.map((ln) => {
+      const placed = [];
+      rows.filter((a) => a.tier === ln).sort((a, b) => a.debut - b.debut).forEach((a) => {
+        const cx = x(a.debut); let level = 0;
+        while (placed.some((p) => p.level === level && Math.abs(p.cx - cx) < r * 2 + 1)) level++;
+        placed.push({ a, cx, level });
+      });
+      const top = d3.max(placed, (p) => p.level) ?? 0;
+      return { ln, placed, h: Math.max(70, 22 + (top + 1) * step + 8) };
+    });
+    let y = m.t;
+    laneData.forEach((d) => { d.y0 = y; y += d.h; });
+    const H = y + m.b;
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
       .attr('role', 'img').attr('aria-label', `Debut years of ${rows.length} artists`);
     const ticks = x.ticks(Math.max(3, Math.floor(W / 70)));
@@ -181,17 +194,11 @@
       .attr('x1', x).attr('x2', x).attr('y1', m.t).attr('y2', H - m.b);
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(ticks).tickFormat(d3.format('d')).tickSizeOuter(0));
     const tip = tooltip(el);
-    lanes.forEach((ln, i) => {
-      const y0 = m.t + i * laneH, base = y0 + laneH - 18;
+    laneData.forEach(({ ln, placed, y0, h }) => {
+      const base = y0 + h - r - 6;
       svg.append('text').attr('class', 'lane').attr('x', m.l).attr('y', y0 + 14).text(ln === 'Legend' ? 'Legends' : 'Rising');
-      const placed = [];
-      rows.filter((a) => a.tier === ln).sort((a, b) => a.debut - b.debut).forEach((a) => {
-        const cx = x(a.debut); let level = 0;
-        while (placed.some((p) => p.level === level && Math.abs(p.cx - cx) < r * 2 + 1)) level++;
-        placed.push({ a, cx, level });
-      });
       svg.append('g').selectAll('circle').data(placed).join('circle')
-        .attr('cx', (p) => p.cx).attr('cy', (p) => base - p.level * (r * 2 + 2)).attr('r', r)
+        .attr('cx', (p) => p.cx).attr('cy', (p) => base - p.level * step).attr('r', r)
         .style('fill', color(ln)).style('stroke', 'var(--panel)').style('stroke-width', 1.5).style('cursor', 'pointer')
         .on('pointerenter pointermove', (ev, p) => tip.show(ev, p.a.artist, `${p.a.debut} · ${p.a.hometown}, ${p.a.province}`))
         .on('pointerleave', tip.hide);

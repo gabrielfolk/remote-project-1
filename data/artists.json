@@ -19,5 +19,16 @@
   {"artist": "Jade Eagleson", "tier": "Rising", "province": "ON", "hometown": "Bluevale", "debut": 2018, "signature_song": "Got Your Name on It"},
   {"artist": "Josh Ross", "tier": "Rising", "province": "BC", "hometown": "Vancouver", "debut": 2021, "signature_song": "Trouble"},
   {"artist": "Owen Riegling", "tier": "Rising", "province": "ON", "hometown": "Walkerton", "debut": 2023, "signature_song": "Old Dirt Roads"},
-  {"artist": "Cameron Whitcomb", "tier": "Rising", "province": "BC", "hometown": "Quesnel", "debut": 2024, "signature_song": "Quitter"}
+  {"artist": "Cameron Whitcomb", "tier": "Rising", "province": "BC", "hometown": "Quesnel", "debut": 2024, "signature_song": "Quitter"},
+  {"artist": "Josh Stumpf", "tier": "Rising", "province": "SK", "hometown": "Prince Albert", "debut": 2023, "signature_song": "Highway Money"},
+  {"artist": "Jake Vaadeland", "tier": "Rising", "province": "SK", "hometown": "Cut Knife", "debut": 2021, "signature_song": "Everybody Loves My Little Darling"},
+  {"artist": "Shantaia", "tier": "Rising", "province": "SK", "hometown": "Spiritwood", "debut": 2020, "signature_song": "Had a Good Weekend"},
+  {"artist": "Teagan Littlechief", "tier": "Rising", "province": "SK", "hometown": "White Bear First Nation", "debut": 2008, "signature_song": "Once an Eagle"},
+  {"artist": "Brandi Vezina", "tier": "Rising", "province": "MB", "hometown": "Winnipeg", "debut": 2021, "signature_song": "Gasoline"},
+  {"artist": "Jade Turner", "tier": "Rising", "province": "MB", "hometown": "Selkirk", "debut": 2017, "signature_song": "Deadweight"},
+  {"artist": "Boy Golden", "tier": "Rising", "province": "MB", "hometown": "Winnipeg", "debut": 2021, "signature_song": "Mountain Road"},
+  {"artist": "Hailey Benedict", "tier": "Rising", "province": "AB", "hometown": "St. Albert", "debut": 2021, "signature_song": "Things My Mama Says"},
+  {"artist": "Noeline Hofmann", "tier": "Rising", "province": "AB", "hometown": "Bow Island", "debut": 2024, "signature_song": "Purple Gas"},
+  {"artist": "Drew Gregory", "tier": "Rising", "province": "AB", "hometown": "Standard", "debut": 2012, "signature_song": "This Side of the Dirt"},
+  {"artist": "Nice Horse", "tier": "Rising", "province": "AB", "hometown": "Calgary", "debut": 2017, "signature_song": "Pony Up"}
 ]
